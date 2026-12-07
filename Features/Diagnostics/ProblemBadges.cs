@@ -28,7 +28,7 @@ namespace ActuallyWorkingEmployees.Features.Diagnostics
             {
                 Employee e = all[i];
                 if (e == null || e.Fired) continue;
-                var b = new Badge { Name = e.FullName ?? "?", Role = WorkIssueInfo.RoleOf(e), Text = "Working.", Severity = Sev.Info };
+                var b = new Badge { Name = DooDesch.Compat.GameCompat.NpcFullName(e) is { Length: > 0 } fullName ? fullName : "?", Role = WorkIssueInfo.RoleOf(e), Text = "Working.", Severity = Sev.Info };
                 if (e.GetHome() == null)
                 {
                     b.HasProblem = true; b.Severity = Sev.Problem; b.Text = "No bed or locker assigned.";

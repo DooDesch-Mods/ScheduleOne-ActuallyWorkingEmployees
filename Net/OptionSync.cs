@@ -148,7 +148,7 @@ namespace ActuallyWorkingEmployees.Networking
         private void Write(Lobby lobby, string wire, string hash)
         {
             bool threw = false;
-            try { lobby.SetLobbyData(LobbyKey, wire); }
+            try { LobbyAccess.SetData(lobby, LobbyKey, wire); }
             catch (Exception e)
             {
                 threw = true;
@@ -441,7 +441,7 @@ namespace ActuallyWorkingEmployees.Networking
             {
                 ILobbyService svc = lobby._lobbyService;
                 if (svc == null) { Core.WarnOnce("coop-sync no service", "[CoopSync] the lobby has no lobby service, cannot read " + LobbyKey + "."); return null; }
-                return svc.GetLobbyData(LobbyKey) ?? "";
+                return LobbyAccess.GetData(lobby, LobbyKey) ?? "";
             }
             catch (Exception e) { Core.Failed("coop-sync: GetLobbyData " + LobbyKey, e); return null; }
         }

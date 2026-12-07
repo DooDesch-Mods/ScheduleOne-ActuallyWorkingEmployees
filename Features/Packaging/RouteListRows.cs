@@ -59,18 +59,42 @@ namespace ActuallyWorkingEmployees.Features.Packaging
                 copy.transform.SetSiblingIndex(grown[i - 1].transform.GetSiblingIndex() + 1);
                 copy.SetActive(false);
                 RouteEntryUI row = copy.GetComponent<RouteEntryUI>();
-                row.onDeleteClicked = new UnityEvent();
-                if (started)
-                {
-                    RouteEntryUI captured = row;
-                    row.onDeleteClicked.AddListener((UnityAction)(() => ui.EntryDeleteClicked(captured)));
-                }
+                ResetDeleteHandler(row, ui, started);
                 grown[i] = row;
             }
             ui.RouteEntries = grown;
             Added += maxRoutes - have;
             Core.Log?.Msg("[route-rows] " + ui.name + ": route rows " + have + " -> " + maxRoutes + (started ? " (delete wired here)." : " (delete wired by Start)."));
             return true;
+        }
+
+        /// <summary>
+        /// Gives a copied row a fresh delete hook, and wires it to the panel when the panel's Start has already run.
+        /// The hook is a UnityEvent field (onDeleteClicked) on 0.4.7 and a C# event (OnDeleteClicked) on 0.4.8, so both are
+        /// reached by name.
+        /// </summary>
+        private static void ResetDeleteHandler(RouteEntryUI row, RouteListFieldUI ui, bool started)
+        {
+            RouteEntryUI captured = row;
+            if (DooDesch.Compat.GameCompat.TryGet<UnityEvent>(row, out _, "onDeleteClicked"))
+            {
+                var ev = new UnityEvent();
+                if (!DooDesch.Compat.GameCompat.Set(row, ev, "onDeleteClicked"))
+                {
+                    Core.Log?.Error("[route-rows] " + row.name + ": could not reset the delete event, the copied row keeps the template's handlers.");
+                    return;
+                }
+                if (started) ev.AddListener((UnityAction)(() => ui.EntryDeleteClicked(captured)));
+                return;
+            }
+            // 0.4.8: the copy starts without handlers; Start wires rows that exist before it, this wires later ones.
+            if (!started) return;
+            if (DooDesch.Compat.GameCompat.FindMethod(row.GetType(), new[] { "add_OnDeleteClicked" }, 1) == null)
+            {
+                Core.Log?.Error("[route-rows] " + row.name + ": no delete event on RouteEntryUI (neither onDeleteClicked nor OnDeleteClicked), the copied row's delete button does nothing.");
+                return;
+            }
+            DooDesch.Compat.GameCompat.Call(row, new[] { "add_OnDeleteClicked" }, (Il2CppSystem.Action)(() => ui.EntryDeleteClicked(captured)));
         }
 
         internal static void Reset() { _started.Clear(); }

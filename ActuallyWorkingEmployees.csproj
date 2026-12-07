@@ -23,6 +23,10 @@
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/L10n.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/L10n.props')" />
 
+  <!-- One DLL for game 0.4.7 and 0.4.8 (DooDesch.Compat.GameCompat): linked source, same placement rule as L10n. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props')" />
+
   <!-- Where a build is allowed to install: the test copy by default. See Workspace/build/Deploy.props. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/Deploy.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/Deploy.props')" />

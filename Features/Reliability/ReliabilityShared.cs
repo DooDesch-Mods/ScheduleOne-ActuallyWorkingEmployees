@@ -183,6 +183,6 @@ namespace ActuallyWorkingEmployees.Features.Reliability
             return u == null;                              // Unity's overloaded comparison is true for a destroyed object
         }
 
-        internal static string Name(NPC npc) { return npc == null ? "?" : npc.FullName; }
+        internal static string Name(NPC npc) { return npc == null ? "?" : DooDesch.Compat.GameCompat.NpcFullName(npc); }
     }
 }

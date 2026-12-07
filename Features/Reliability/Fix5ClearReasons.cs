@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using DooDesch.Compat;
 using HarmonyLib;
 using Il2CppScheduleOne.ObjectScripts;
 using ActuallyWorkingEmployees.Config;
+using ActuallyWorkingEmployees.Features.Diagnostics;
 #if DEBUG
 using ActuallyWorkingEmployees.Debugging;
 #endif
@@ -20,6 +23,8 @@ namespace ActuallyWorkingEmployees.Features.Reliability
     {
         internal const string FeatureName = "fix5-clear-reasons";
         internal const string VanillaText = "There's nothing for me to do right now.";
+        /// <summary>Name of the EWorkIssue that carries the generic idle reason on game 0.4.8.</summary>
+        internal const string GenericIssue = "NothingToDo";
         public string Name => FeatureName;
 
         private static int _rewritten, _kept;
@@ -36,17 +41,56 @@ namespace ActuallyWorkingEmployees.Features.Reliability
 
         public string Status => "on=" + (Options.ClearReasons.Value ? 1 : 0) + " rewritten=" + _rewritten + " kept=" + _kept;
 
-        /// <summary>Prefix body. Replaces the text of the generic idle reason when the role has a better one.</summary>
+        /// <summary>Game 0.4.7 prefix body: the game passes the reason as text. Replaces the text of the generic idle reason when the role has a better one.</summary>
         internal static void Rewrite(Employee emp, ref string reason, ref string fix)
         {
             if (reason != VanillaText) return;   // a specific reason of the game itself
-            if (Packaging.PackagerRoutes.Rewrite(emp, ref reason, ref fix)) return;
-            if (!Rel.Gate(FeatureName, Options.ClearReasons.Value)) return;
-            if (!Explain(emp, out string newReason, out string newFix)) { _kept++; return; }
+            RewriteGeneric(emp, ref reason, ref fix);
+        }
+
+        /// <summary>Swaps a generic idle reason for the specific one of the role. False when the text stays as the game made it.</summary>
+        internal static bool RewriteGeneric(Employee emp, ref string reason, ref string fix)
+        {
+            if (Packaging.PackagerRoutes.Rewrite(emp, ref reason, ref fix)) return true;
+            if (!Rel.Gate(FeatureName, Options.ClearReasons.Value)) return false;
+            if (!Explain(emp, out string newReason, out string newFix)) { _kept++; return false; }
             reason = newReason;
             fix = newFix;
             _rewritten++;
             Rel.Action("fix5.reason", "[Fix5] " + Rel.Name(emp) + " idle: " + newReason + (newFix.Length > 0 ? " Fix: " + newFix : ""));
+            return true;
+        }
+
+        /// <summary>
+        /// Game 0.4.8 postfix body: the game passes an EWorkIssue and looks the text up itself, so the text can only be
+        /// replaced in the entry it has just stored. Remembers which issue produced the entry (for the severity of the
+        /// badges and the doctor) and rewrites it when the issue is the generic "nothing to do".
+        /// </summary>
+        internal static void AfterSubmit(Employee emp, string issueName, int priority)
+        {
+            var issues = emp.WorkIssues;
+            // The game inserts the new entry behind every entry of the same or higher priority, so it is the last one of its priority.
+            Employee.NoWorkReason entry = null;
+            if (issues != null)
+            {
+                for (int i = issues.Count - 1; i >= 0; i--)
+                {
+                    var e = issues[i];
+                    if (e != null && e.Priority == priority) { entry = e; break; }
+                }
+            }
+            if (entry == null)
+            {
+                Core.WarnOnce("fix5:noentry", "[" + FeatureName + "] SubmitNoWorkReason(" + issueName + ") left no work issue of priority " + priority
+                    + " on " + Rel.Name(emp) + ", so its reason cannot be classified or rewritten.");
+                return;
+            }
+            WorkIssueInfo.Remember(entry.Reason, issueName);
+            if (issueName != GenericIssue) return;
+            string reason = entry.Reason ?? "", fix = entry.Fix ?? "";
+            if (!RewriteGeneric(emp, ref reason, ref fix)) return;
+            entry.Reason = reason;
+            entry.Fix = fix;
         }
 
         /// <summary>
@@ -178,23 +222,71 @@ namespace ActuallyWorkingEmployees.Features.Reliability
                 bool has = Explain(emp, out string r, out string f);
                 Core.Log?.Msg("[Dev] [Fix5] " + Rel.Name(emp) + ": " + (has ? r + (f.Length > 0 ? " Fix: " + f : "") : "no specific reason, vanilla text stays"));
                 // Goes through the prefix like the game's own idle submit.
-                if (submit) emp.SubmitNoWorkReason(VanillaText, "");
+                if (submit) SubmitGeneric(emp);
             }
             Core.Log?.Msg("[Dev] [Fix5] " + n + " employee(s). " + new Fix5ClearReasons().Status);
+        }
+
+        /// <summary>Submits the generic idle reason in the shape the running game takes (text on 0.4.7, EWorkIssue on 0.4.8).</summary>
+        private static void SubmitGeneric(Employee emp)
+        {
+            MethodInfo m = Awe_Fix5_SubmitNoWorkReason_Patch.FindTarget();
+            if (m == null) { Core.Log?.Warning("[Dev] [Fix5] Employee.SubmitNoWorkReason not found in either shape."); return; }
+            ParameterInfo[] p = m.GetParameters();
+            object issue = p[0].ParameterType == typeof(string) ? VanillaText : Enum.Parse(p[0].ParameterType, GenericIssue);
+            object fix = p[1].ParameterType == typeof(string) ? "" : Enum.Parse(p[1].ParameterType, "None");
+            m.Invoke(emp, new object[] { issue, fix, 0 });
         }
 #endif
     }
 
-    /// <summary>Employee.SubmitNoWorkReason (Il2CppScheduleOne.Employees/Employee.cs:1663).</summary>
-    [HarmonyPatch(typeof(Employee), nameof(Employee.SubmitNoWorkReason))]
+    /// <summary>
+    /// Employee.SubmitNoWorkReason (Il2CppScheduleOne.Employees/Employee.cs:1663). Game 0.4.7 takes (string reason,
+    /// string fix, int priority), 0.4.8 takes (EWorkIssue, EWorkIssueFix, int). The prefix rewrites the text of the first
+    /// shape, the postfix rewrites the stored entry of the second.
+    /// </summary>
+    [HarmonyPatch]
     internal static class Awe_Fix5_SubmitNoWorkReason_Patch
     {
-        private static bool Prepare(System.Reflection.MethodBase original) => original == null || ActuallyWorkingEmployees.Compat.NativeMethods.AllowPatch(original);
-        private static void Prefix(Employee __instance, ref string reason, ref string fix)
+        internal static MethodInfo FindTarget() => GameCompat.FindMethodByShape(typeof(Employee), "SubmitNoWorkReason",
+            new[] { "String", "String", "Int32" }, new[] { "EWorkIssue", "EWorkIssueFix", "Int32" });
+
+        private static MethodBase TargetMethod() => FindTarget();
+
+        private static bool Prepare()
         {
+            MethodInfo target = FindTarget();
+            if (target == null)
+            {
+                Core.Log?.Warning("[fix5-clear-reasons] Employee.SubmitNoWorkReason has neither the (string, string, int) nor the (EWorkIssue, EWorkIssueFix, int) shape; idle reasons stay as the game words them.");
+                return false;
+            }
+            return ActuallyWorkingEmployees.Compat.NativeMethods.AllowPatch(target);
+        }
+
+        // 0.4.7 shape: __args[0] and [1] are the reason and fix text.
+        private static void Prefix(Employee __instance, object[] __args)
+        {
+            if (__args == null || __args.Length < 2 || !(__args[0] is string reason)) return;
+            string fix = __args[1] as string;
             if (!Rel.Enter(Fix5ClearReasons.FeatureName)) return;
-            try { Fix5ClearReasons.Rewrite(__instance, ref reason, ref fix); }
+            try
+            {
+                Fix5ClearReasons.Rewrite(__instance, ref reason, ref fix);
+                __args[0] = reason;
+                __args[1] = fix;
+            }
             catch (Exception e) { Core.Failed("fix5: SubmitNoWorkReason prefix", e); }
+            finally { Rel.Leave(Fix5ClearReasons.FeatureName); }
+        }
+
+        // 0.4.8 shape: __args[0] is the EWorkIssue, [2] the priority.
+        private static void Postfix(Employee __instance, object[] __args)
+        {
+            if (__args == null || __args.Length < 3 || __args[0] == null || __args[0] is string) return;
+            if (!Rel.Enter(Fix5ClearReasons.FeatureName)) return;
+            try { Fix5ClearReasons.AfterSubmit(__instance, __args[0].ToString(), Convert.ToInt32(__args[2])); }
+            catch (Exception e) { Core.Failed("fix5: SubmitNoWorkReason postfix", e); }
             finally { Rel.Leave(Fix5ClearReasons.FeatureName); }
         }
     }

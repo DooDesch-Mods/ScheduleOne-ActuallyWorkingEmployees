@@ -90,7 +90,7 @@ namespace ActuallyWorkingEmployees.Features.Diagnostics
                         if (!_capWarned) { _capWarned = true; Core.Log?.Warning("[Analytics] tracking " + MaxTracked + " employees, no more are added."); }
                         continue;
                     }
-                    s = new Stat { Name = e.FullName ?? "?", Role = WorkIssueInfo.RoleOf(e) };
+                    s = new Stat { Name = DooDesch.Compat.GameCompat.NpcFullName(e) is { Length: > 0 } fullName ? fullName : "?", Role = WorkIssueInfo.RoleOf(e) };
                     Stats[id] = s;
                     Core.Log?.Msg("[Analytics] tracking " + s.Name + " (" + s.Role + ").");
                 }
