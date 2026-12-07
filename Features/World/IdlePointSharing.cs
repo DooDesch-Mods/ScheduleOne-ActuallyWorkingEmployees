@@ -126,14 +126,14 @@ namespace ActuallyWorkingEmployees.Features.World
                 + (employees?.Count ?? 0) + " employee(s), capacity " + prop.EmployeeCapacity + ")";
             if (points == null || points.Length == 0 || listed < 0 || emp.WaitOutside == null)
             {
-                Core.Log?.Error("[idle] " + emp.FullName + ": assignment to " + state + " threw an IndexOutOfRange and cannot be finished: "
+                Core.Log?.Error("[idle] " + DooDesch.Compat.GameCompat.NpcFullName(emp) + ": assignment to " + state + " threw an IndexOutOfRange and cannot be finished: "
                     + (listed < 0 ? "the employee is not in the property's list." : emp.WaitOutside == null ? "the employee has no idle behaviour." : "the property has no idle points."));
                 return ex;
             }
             emp.WaitOutside.IdlePoint = points[listed % points.Length];
             emp.cachedNPCSpawnPoint = prop.NPCSpawnPoint;
             _recovered++;
-            Core.WarnOnce("idle:throw:" + prop.GetInstanceID(), "idle: " + emp.FullName + ": assignment to " + state
+            Core.WarnOnce("idle:throw:" + prop.GetInstanceID(), "idle: " + DooDesch.Compat.GameCompat.NpcFullName(emp) + ": assignment to " + state
                 + " threw an IndexOutOfRange; another mod changed the property during the call. The idle point and spawn point are set from the property's points.");
             return null;
         }

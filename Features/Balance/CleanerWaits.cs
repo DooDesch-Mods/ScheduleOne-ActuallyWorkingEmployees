@@ -42,30 +42,48 @@ namespace ActuallyWorkingEmployees.Features.Balance
 
         internal static void Clear() { Array.Clear(_before, 0, _before.Length); Array.Clear(_after, 0, _after.Length); }
 
+        private static readonly Dictionary<Type, PropertyInfo> _currentProps = new Dictionary<Type, PropertyInfo>();
+
+        /// <summary>
+        /// The value the compiler-generated iterator yielded last (its &lt;&gt;2__current field, an interop property named
+        /// __2__current). Read by name because the generated iterator classes have no stable surface to bind against.
+        /// </summary>
+        private static Il2CppSystem.Object Current(Il2CppSystem.Object iterator)
+        {
+            Type type = iterator.GetType();
+            if (!_currentProps.TryGetValue(type, out PropertyInfo prop))
+            {
+                prop = type.GetProperty("__2__current", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                _currentProps[type] = prop;
+                if (prop == null) Throttle.Warn("cleaner waits: current " + type.Name, "The cleaner coroutine class " + type.Name + " has no __2__current; its waits are left unchanged.", 300f);
+            }
+            return prop?.GetValue(iterator) as Il2CppSystem.Object;
+        }
+
         /// <summary>Rescales the wait the coroutine <paramref name="iterator"/> yielded last.</summary>
         internal static void Rescale(Il2CppSystem.Object iterator)
         {
             Kind kind;
             Il2CppSystem.Object current;
             PickUpIter pick = iterator.TryCast<PickUpIter>();
-            if (pick != null) { kind = Kind.Pickup; current = pick.__2__current; }
+            if (pick != null) { kind = Kind.Pickup; current = Current(pick); }
             else
             {
                 BagIter bag = iterator.TryCast<BagIter>();
-                if (bag != null) { kind = Kind.Bag; current = bag.__2__current; }
+                if (bag != null) { kind = Kind.Bag; current = Current(bag); }
                 else
                 {
                     DropIter drop = iterator.TryCast<DropIter>();
-                    if (drop != null) { kind = Kind.Dispose; current = drop.__2__current; }
+                    if (drop != null) { kind = Kind.Dispose; current = Current(drop); }
                     else
                     {
                         GrabIter grab = iterator.TryCast<GrabIter>();
-                        if (grab != null) { kind = Kind.Dispose; current = grab.__2__current; }
+                        if (grab != null) { kind = Kind.Dispose; current = Current(grab); }
                         else
                         {
                             GrabberIter grabber = iterator.TryCast<GrabberIter>();
                             if (grabber == null) { Throttle.Warn("cleaner waits: type", "A cleaner coroutine patch ran for a class it does not know; its waits are left unchanged.", 300f); return; }
-                            kind = Kind.Grabber; current = grabber.__2__current;
+                            kind = Kind.Grabber; current = Current(grabber);
                         }
                     }
                 }

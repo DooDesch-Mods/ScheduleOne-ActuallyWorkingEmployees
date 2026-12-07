@@ -395,7 +395,7 @@ namespace ActuallyWorkingEmployees.Features.Packaging
 
         /// <summary>
         /// Presses the delete button of the nth row (1-based) of the open route list panel, the way a click does: through
-        /// the button's onDeleteClicked event, which RouteListFieldUI.Start or RouteListRows wired.
+        /// the row's DeleteClicked, which fires the delete event that RouteListFieldUI.Start or RouteListRows wired.
         /// </summary>
         private static void DevRouteDelete(int nth)
         {
@@ -408,7 +408,7 @@ namespace ActuallyWorkingEmployees.Features.Packaging
                 if (nth < 1 || nth > rows.Length) { Core.Log?.Warning("[Dev] [RouteUi] delete: row " + nth + " of " + rows.Length + " does not exist."); return; }
                 RouteListField f = panel.Fields != null && panel.Fields.Count > 0 ? panel.Fields[0] : null;
                 int before = f != null ? f.Routes.Count : -1;
-                rows[nth - 1].onDeleteClicked.Invoke();
+                rows[nth - 1].DeleteClicked();
                 int after = f != null ? f.Routes.Count : -1;
                 Core.Log?.Msg("[Dev] [RouteUi] delete row " + nth + ": routes " + before + " -> " + after + ".");
                 DevRouteRows(f);

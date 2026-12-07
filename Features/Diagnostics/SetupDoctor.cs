@@ -194,7 +194,7 @@ namespace ActuallyWorkingEmployees.Features.Diagnostics
 
             if (e.TicksSinceLastWork >= WorkIssueInfo.IdleTicks && WorkIssueInfo.TryFirstIssue(e, out string reason, out string fix))
             {
-                if (reason.ToLowerInvariant().Contains("locker")) return;   // already reported as the missing bed or locker
+                if (WorkIssueInfo.IsLockerIssue(reason)) return;   // already reported as the missing bed or locker
                 Add(f, WorkIssueInfo.Classify(reason), "Employee", name, reason, fix ?? "");
             }
         }
@@ -357,7 +357,7 @@ namespace ActuallyWorkingEmployees.Features.Diagnostics
         }
 
         private static string Safe(Prop p) { return p == null ? "?" : p.PropertyName ?? "?"; }
-        private static string EmpName(Employee e) { return e == null ? "?" : e.FullName ?? "?"; }
+        private static string EmpName(Employee e) { return e == null ? "?" : DooDesch.Compat.GameCompat.NpcFullName(e) is { Length: > 0 } fullName ? fullName : "?"; }
         private static string EntityName(ITransitEntity t) { return t?.Name ?? "?"; }
 
 #if DEBUG

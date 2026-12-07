@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ActuallyWorkingEmployees.Features.Diagnostics
 {
@@ -32,9 +33,51 @@ namespace ActuallyWorkingEmployees.Features.Diagnostics
         /// <summary>Employee.TicksSinceLastWork at which the game itself starts to report why an employee does not work.</summary>
         internal const int IdleTicks = 5;
 
+        // Game 0.4.8 stores only the translated text of a work issue. Fix5's SubmitNoWorkReason postfix records which
+        // EWorkIssue produced each text, so the severity does not depend on the wording or the language.
+        private const int MaxRemembered = 256;
+        private static readonly Dictionary<string, string> _issueByText = new Dictionary<string, string>();
+
+        internal static void Remember(string reason, string issueName)
+        {
+            if (string.IsNullOrEmpty(reason) || string.IsNullOrEmpty(issueName)) return;
+            if (_issueByText.Count >= MaxRemembered) _issueByText.Clear();
+            _issueByText[reason] = issueName;
+        }
+
+        /// <summary>True when the reason is the missing-locker issue: by enum on 0.4.8, by text on 0.4.7.</summary>
+        internal static bool IsLockerIssue(string reason)
+        {
+            if (string.IsNullOrEmpty(reason)) return false;
+            if (_issueByText.TryGetValue(reason, out string issueName)) return issueName == "NoLockerAssigned";
+            return reason.ToLowerInvariant().Contains("locker");
+        }
+
+        /// <summary>Severity of an EWorkIssue by its enum name (game 0.4.8).</summary>
+        private static Sev ClassifyIssue(string issueName)
+        {
+            switch (issueName)
+            {
+                case "NothingToDo":
+                case "NotPaid":
+                case "ShiftEnded":
+                    return Sev.Info;
+                case "NoLockerAssigned":
+                case "NothingAssigned":
+                case "NoStationsAssigned":
+                case "NoStationsOrRoutesAssigned":
+                case "NoTrashCansAssigned":
+                    return Sev.Problem;
+                default:   // missing soil, seeds, shroom spawn, harvest destinations and issues a later update adds
+                    return Sev.Warning;
+            }
+        }
+
         internal static Sev Classify(string reason)
         {
             if (string.IsNullOrEmpty(reason)) return Sev.Info;
+            if (_issueByText.TryGetValue(reason, out string issueName)) return ClassifyIssue(issueName);
+            // Game 0.4.7 and the texts Actually Working Employees writes itself.
             string t = reason.ToLowerInvariant();
             if (t.Contains("nothing for me to do")) return Sev.Info;
             if (t.Contains("haven't been paid")) return Sev.Info;
