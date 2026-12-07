@@ -5,8 +5,8 @@
   "description": "Employees that keep working: fixes for stuck botanists, chemists, handlers and cleaners, and every employee setting in a phone app.",
   "dependencies": [
     "LavaGang-MelonLoader-0.7.3",
-    "ifBars-S1API_Forked-3.2.1",
-    "DooDesch-Sideload-1.36.3"
+    "ifBars-S1API_Forked-3.2.5",
+    "DooDesch-Sideload-1.36.7"
   ],
   "contributors": [
     "DooDesch"

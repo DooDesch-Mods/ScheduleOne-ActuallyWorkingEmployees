@@ -264,8 +264,8 @@ Actually Working Employees is not compatible with Harder Working Employees. Remo
 | Mod | Version |
 |---|---|
 | [MelonLoader](https://melonwiki.xyz/) | 0.7.3 or newer |
-| [S1API](https://thunderstore.io/c/schedule-i/p/ifBars/S1API_Forked/) | 3.2.1 or newer |
-| [Sideload](https://thunderstore.io/c/schedule-i/p/DooDesch/Sideload/) | 1.36.3 or newer |
+| [S1API](https://thunderstore.io/c/schedule-i/p/ifBars/S1API_Forked/) | 3.2.5 or newer |
+| [Sideload](https://thunderstore.io/c/schedule-i/p/DooDesch/Sideload/) | 1.36.7 or newer |
 
 ## Installation
 
