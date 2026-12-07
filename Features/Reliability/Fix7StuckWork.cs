@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ActuallyWorkingEmployees.Config;
+using ActuallyWorkingEmployees.Features.Balance;
 using ActuallyWorkingEmployees.Features.Diagnostics;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.NPCs.Behaviour;
@@ -118,12 +119,16 @@ namespace ActuallyWorkingEmployees.Features.Reliability
         }
 
         /// <summary>
-        /// Seconds a task may stand without progress. Harvests run as one long action of the configured seconds per unit;
-        /// a slower work speed stretches every action.
+        /// Seconds a task may stand without progress. An action shows no progress until it ends, so the limit is at least
+        /// one and a half times its configured time plus 30 s; otherwise an action time above the stuck time would be
+        /// restarted in the middle every time and never finish. Harvests run as one long action of the configured seconds
+        /// per unit; a slower work speed stretches every action.
         /// </summary>
         private static float Allowed(Employee emp, NpcBehaviour active)
         {
             float allowed = Options.StuckWorkSeconds.Value;
+            float action = ActionSeconds(emp, active);
+            if (action > 0f) allowed = Math.Max(allowed, action * 1.5f + 30f);
             string type = Rel.TypeName(active);
             if (type.StartsWith("Harvest", StringComparison.Ordinal))
             {
@@ -134,6 +139,24 @@ namespace ActuallyWorkingEmployees.Features.Reliability
             var speed = emp.WorkSpeedController;
             if (speed != null && speed.Value > 0f && speed.Value < 1f) allowed /= Math.Max(speed.Value, 0.1f);
             return allowed;
+        }
+
+        /// <summary>
+        /// Seconds one action of <paramref name="active"/> takes at work speed 1, for the actions whose time does not run
+        /// through the work-speed controller: the botanist's pot and bed actions (set on the coroutine's wait) and one pack
+        /// or press of the packager (divided by its packaging multiplier). 0 for every other behaviour.
+        /// </summary>
+        private static float ActionSeconds(Employee emp, NpcBehaviour active)
+        {
+            var growAction = active.TryCast<GrowContainerBehaviour>();
+            if (growAction != null) return Awe_GrowAction_Duration_Patch.WantedSeconds(growAction);
+            bool packing = active.TryCast<PackagingStationBehaviour>() != null;
+            bool pressing = !packing && active.TryCast<BrickPressBehaviour>() != null;
+            if (!packing && !pressing) return 0f;
+            var packager = emp.TryCast<Packager>();
+            float mult = packager != null ? packager.PackagingSpeedMultiplier : 1f;
+            if (mult <= 0f) mult = 1f;
+            return (packing ? PackagerBalance.PackagingVanillaSeconds : PackagerBalance.BrickPressVanillaSeconds) / mult;
         }
 
         /// <summary>Item counts the work changes: what the employee carries and what its station holds.</summary>

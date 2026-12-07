@@ -153,8 +153,8 @@ namespace ActuallyWorkingEmployees.Features.Balance
             { Act.MoveItem, new ActSpec(Options.PackagerMoveItemTime, 0.5f) },
         };
 
-        private const float PackagingVanillaSeconds = 5f;
-        private const float BrickPressVanillaSeconds = 15f;
+        internal const float PackagingVanillaSeconds = 5f;
+        internal const float BrickPressVanillaSeconds = 15f;
 
         protected override IEnumerable<Option> Watched => new Option[]
         {
