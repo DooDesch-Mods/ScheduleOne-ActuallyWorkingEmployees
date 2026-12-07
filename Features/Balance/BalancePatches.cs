@@ -173,6 +173,25 @@ namespace ActuallyWorkingEmployees.Features.Balance
             return null;
         }
 
+        /// <summary>
+        /// Seconds the action of <paramref name="b"/> takes at work speed 1 with the current options: the option while it
+        /// differs from vanilla, otherwise the game's own duration. 0 for a harvest (its time depends on the units) and for
+        /// a behaviour without an action time option.
+        /// </summary>
+        internal static float WantedSeconds(GrowContainerBehaviour b)
+        {
+            if (b == null) return 0f;
+            string cls = Rel.TypeName(b);
+            foreach (Target t in _targets)
+            {
+                if (t.Type.Name != cls) continue;
+                if (t.PerUnit) return 0f;
+                FloatOption o = t.Option();
+                return Vanilla.Active(o) ? o.Value : b.GetActionDuration();
+            }
+            return 0f;
+        }
+
         private static bool Prepare(MethodBase original) => original == null ? Find() != null : NativeMethods.AllowPatch(original);
 
         private static MethodBase TargetMethod() => Find();
