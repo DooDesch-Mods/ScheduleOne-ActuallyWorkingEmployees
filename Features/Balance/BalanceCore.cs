@@ -32,6 +32,30 @@ namespace ActuallyWorkingEmployees.Features.Balance
         {
             if (Due(key, every)) Core.Log?.Warning("[" + key + "] " + message);
         }
+
+        private static readonly HashSet<int> _skipped = new HashSet<int>();
+
+        /// <summary>
+        /// True for an employee that was destroyed or despawned but is still in the roster (the roster refreshes every
+        /// 0.5 s). Logged once per employee, so a fired employee does not repeat a line every tick.
+        /// </summary>
+        internal static bool Dead<T>(T e, string feature) where T : UnityEngine.Object
+        {
+            bool dead;
+            try { dead = e == null || e.Pointer == IntPtr.Zero || e.Equals(null); }
+            catch (Exception ex) { dead = true; Core.Log?.Warning("[" + feature + "] employee state unreadable, treated as gone: " + ex.Message); }
+            if (!dead) return false;
+            int id = (object)e == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(e);
+            if (_skipped.Add(id)) Core.Log?.Warning("[" + feature + "] skipping an employee that was destroyed or despawned (" + SafeName(e) + ").");
+            return true;
+        }
+
+        /// <summary>The object's name for a log line; never throws, also on a destroyed object.</summary>
+        internal static string SafeName(UnityEngine.Object o)
+        {
+            try { return o == null ? "<destroyed>" : o.name; }
+            catch (Exception) { return "<unreadable>"; }
+        }
     }
 
     /// <summary>The field a vanilla value is remembered for.</summary>
@@ -376,8 +400,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < employees.Count; i++)
             {
                 T e = employees[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { WorkSpeed.Drive(e, baseSpeed, specs); }
-                catch (Exception ex) { Core.Failed(Name + ": work speed " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": work speed " + Throttle.SafeName(e), ex); }
             }
         }
     }
