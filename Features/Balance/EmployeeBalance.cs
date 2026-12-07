@@ -53,8 +53,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Botanist e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { SyncOne(e, prefab); }
-                catch (Exception ex) { Core.Failed(Name + ": employee " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": employee " + Throttle.SafeName(e), ex); }
             }
         }
 
@@ -117,8 +118,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Chemist e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { SyncOne(e, prefab); }
-                catch (Exception ex) { Core.Failed(Name + ": employee " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": employee " + Throttle.SafeName(e), ex); }
             }
         }
 
@@ -188,8 +190,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Packager e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { SyncOne(e, prefab); }
-                catch (Exception ex) { Core.Failed(Name + ": employee " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": employee " + Throttle.SafeName(e), ex); }
             }
         }
 
@@ -209,8 +212,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Packager e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { DrivePackaging(e, workSpeed); }
-                catch (Exception ex) { Core.Failed(Name + ": packaging speed " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": packaging speed " + Throttle.SafeName(e), ex); }
             }
         }
 
@@ -265,8 +269,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Packager e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { SyncOne(e); }
-                catch (Exception ex) { Core.Failed(Name + ": routes " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": routes " + Throttle.SafeName(e), ex); }
             }
         }
 
@@ -337,8 +342,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
             for (int i = 0; i < list.Count; i++)
             {
                 Cleaner e = list[i];
+                if (Throttle.Dead(e, Name)) continue;
                 try { SyncOne(e, prefab); }
-                catch (Exception ex) { Core.Failed(Name + ": employee " + e.name, ex); }
+                catch (Exception ex) { Core.Failed(Name + ": employee " + Throttle.SafeName(e), ex); }
             }
         }
 
