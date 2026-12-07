@@ -4,6 +4,13 @@ All notable changes to Actually Working Employees are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.4.2] - 2026-12-07
+
+### Fixed
+
+- Long actions finish again: with an action time above "Stuck task time before restart", botanists and packagers
+  had their task restarted mid-action and never got done.
+
 ## [1.4.1] - 2026-11-27
 
 ### Fixed
