@@ -4,6 +4,13 @@ All notable changes to Actually Working Employees are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.5.1] - 2026-12-11
+
+### Fixed
+
+- Botanists carry their harvest away again when another mod raises the harvest yield; they used to stop at the
+  pot with empty hands.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added
