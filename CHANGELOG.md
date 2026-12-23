@@ -4,6 +4,12 @@ All notable changes to Actually Working Employees are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.6.0] - 2026-12-23
+
+### Added
+
+- Each property can have its own extra employees, set in the mod settings.
+
 ## [1.5.1] - 2026-12-11
 
 ### Fixed
