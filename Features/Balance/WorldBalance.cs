@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Il2CppInterop.Runtime.InteropTypes;
 using Il2CppScheduleOne.EntityFramework;
@@ -236,7 +237,8 @@ namespace ActuallyWorkingEmployees.Features.Balance
         // Properties whose capacity another mod changed this session. The override never lowers those.
         private static readonly HashSet<int> _foreign = new HashSet<int>();
 
-        protected override IEnumerable<Option> Watched => new Option[] { Options.EnableEmployeeCapacityOverride, Options.EmployeeCapacity, Options.EmployeeCapacityLossGuard };
+        protected override IEnumerable<Option> Watched => new Option[] { Options.EnableEmployeeCapacityOverride, Options.EmployeeCapacity, Options.EmployeeCapacityLossGuard }
+            .Concat(Options.ExtraEmployees.Values);
 
         protected override void OnInit()
         {
@@ -247,6 +249,11 @@ namespace ActuallyWorkingEmployees.Features.Balance
             });
             Eff.Add(Options.EnableEmployeeCapacityOverride, () => Options.EnableEmployeeCapacityOverride.Value ? "on" : "off");
             Eff.Add(Options.EmployeeCapacityLossGuard, () => Options.EmployeeCapacityLossGuard.Value ? "on" : "off");
+            foreach (var pair in Options.ExtraEmployees)
+            {
+                string code = pair.Key;
+                Eff.Add(pair.Value, () => CapacityOf(code));
+            }
 #if DEBUG
             ActuallyWorkingEmployees.Debugging.DevConsole.Register("capacity", "awe capacity [property] [n]  (capacity, employees and remembered vanilla capacity per property; with a property and n, sets its capacity the way another mod would)", DevCapacity);
 #endif
@@ -280,6 +287,15 @@ namespace ActuallyWorkingEmployees.Features.Balance
             }
         }
 #endif
+
+        private static string CapacityOf(string code)
+        {
+            var list = Il2CppScheduleOne.Property.Property.Properties;
+            if (list == null) return "no property";
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] != null && string.Equals(list[i].PropertyCode, code, StringComparison.OrdinalIgnoreCase)) return list[i].EmployeeCapacity.ToString();
+            return "no property";
+        }
 
         protected override void Sync()
         {
@@ -316,7 +332,9 @@ namespace ActuallyWorkingEmployees.Features.Balance
                 _foreign.Add(id);
                 ours = false;
             }
-            if (!active && !ours) return;
+            string code = prop.PropertyCode;
+            int extra = code != null && Options.ExtraEmployees.TryGetValue(code, out var option) ? option.Value : 0;
+            if (!active && !ours && extra == 0) return;
             int want = active ? Options.EmployeeCapacity.Value : van;
             // A capacity another mod raised belongs to that mod's own content (Based's finished rooms come with their
             // places), so the override only ever lifts it further.
@@ -325,7 +343,15 @@ namespace ActuallyWorkingEmployees.Features.Balance
                 Core.InfoOnce("bal-property:kept:" + id + ":" + van, "[bal-property] " + prop.name + " keeps capacity " + van + " from another mod; the override's " + want + " is lower.");
                 want = van;
             }
-            if (live == want) { if (!active) _written.Remove(id); return; }
+            want += extra;
+            // A property that takes nobody by itself and has no idle spot gives a hired employee nowhere to stand.
+            if (want > 0 && van == 0 && (prop.EmployeeIdlePoints == null || prop.EmployeeIdlePoints.Length == 0))
+            {
+                Core.InfoOnce("bal-property:nospot:" + id, "[bal-property] " + prop.name + " has no idle spot; it takes no employees.");
+                want = 0;
+            }
+            bool changes = active || extra > 0;
+            if (live == want) { if (!changes) _written.Remove(id); return; }
             int hired = prop.Employees != null ? prop.Employees.Count : 0;
             if (Options.EmployeeCapacityLossGuard.Value && want < hired)
             {
@@ -333,7 +359,7 @@ namespace ActuallyWorkingEmployees.Features.Balance
                 return;
             }
             prop.EmployeeCapacity = want;
-            if (active) _written[id] = want; else _written.Remove(id);
+            if (changes) _written[id] = want; else _written.Remove(id);
             Core.Log?.Msg("[bal-property] " + prop.name + ": capacity " + live + " -> " + want + ".");
         }
 
