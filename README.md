@@ -217,6 +217,7 @@ Section `[AWE_Property]`. Employees per property.
 |---|---|---|
 | `EnableEmployeeCapacityOverride` | Off | Uses the employee limit below for every property. Co-op guests without this mod get errors for employees beyond the property's idle spots. |
 | `EmployeeCapacity` | 0 | Employees a property can hold while the override is on. 0 = each property's own value. A higher limit set by another mod stays. |
+| `ExtraMotel`, `ExtraSweatshop`, `ExtraStorageUnit`, `ExtraBungalow`, `ExtraBarn`, `ExtraDocks`, `ExtraManor` | 0 | Extra employees that property can hold on top of its own limit, or on top of `EmployeeCapacity` while the override is on. A property without employee spots stays at 0. |
 | `ShareIdlePoints` | On | Extra employees share idle spots when there are fewer spots than employees. |
 | `EmployeeCapacityLossGuard` | On | Refuses a lower capacity while a property has more employees than that. |
 

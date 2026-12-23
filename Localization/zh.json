@@ -374,5 +374,13 @@
   "{0} restarts the stuck task.": "{0} 重启了卡住的任务。",
   "{0} has nothing to do right now.": "{0} 现在没有事做。",
   "{0} has nothing to do: {1}": "{0} 没有事做：{1}",
-  "The whip did nothing to {0}.": "皮鞭对 {0} 没有效果。"
+  "The whip did nothing to {0}.": "皮鞭对 {0} 没有效果。",
+ "Extra employees: Motel Room": "额外员工: 汽车旅馆房间",
+ "Extra employees: Sweatshop": "额外员工: 血汗工厂",
+ "Extra employees: Storage Unit": "额外员工: 仓储单元",
+ "Extra employees: Bungalow": "额外员工: 平房",
+ "Extra employees: Barn": "额外员工: 谷仓",
+ "Extra employees: Docks Warehouse": "额外员工: 码头仓库",
+ "Extra employees: Manor": "额外员工: 庄园",
+ "Extra employees this property can hold on top of its own limit. 0 = no change. A property without employee spots stays at 0.": "该房产在自身上限之外可额外容纳的员工数。0 = 不变。没有员工位置的房产保持为 0。"
 }

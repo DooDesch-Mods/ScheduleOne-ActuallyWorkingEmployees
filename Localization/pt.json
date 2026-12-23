@@ -374,5 +374,13 @@
   "{0} restarts the stuck task.": "{0} reinicia a tarefa travada.",
   "{0} has nothing to do right now.": "{0} não tem nada para fazer agora.",
   "{0} has nothing to do: {1}": "{0} não tem nada para fazer: {1}",
-  "The whip did nothing to {0}.": "O chicote não fez nada com {0}."
+  "The whip did nothing to {0}.": "O chicote não fez nada com {0}.",
+ "Extra employees: Motel Room": "Funcionários extras: Quarto de motel",
+ "Extra employees: Sweatshop": "Funcionários extras: Sweatshop",
+ "Extra employees: Storage Unit": "Funcionários extras: Depósito",
+ "Extra employees: Bungalow": "Funcionários extras: Bangalô",
+ "Extra employees: Barn": "Funcionários extras: Celeiro",
+ "Extra employees: Docks Warehouse": "Funcionários extras: Armazém das docas",
+ "Extra employees: Manor": "Funcionários extras: Mansão",
+ "Extra employees this property can hold on top of its own limit. 0 = no change. A property without employee spots stays at 0.": "Funcionários extras que esta propriedade pode ter além do próprio limite. 0 = sem alteração. Uma propriedade sem vagas para funcionários fica em 0."
 }

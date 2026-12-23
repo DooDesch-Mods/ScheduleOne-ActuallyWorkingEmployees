@@ -374,5 +374,13 @@
   "{0} restarts the stuck task.": "{0}が詰まった作業を再開します。",
   "{0} has nothing to do right now.": "{0}は今はやることがありません。",
   "{0} has nothing to do: {1}": "{0}はやることがありません: {1}",
-  "The whip did nothing to {0}.": "ムチは{0}に何もしなかった。"
+  "The whip did nothing to {0}.": "ムチは{0}に何もしなかった。",
+ "Extra employees: Motel Room": "追加従業員: モーテルの部屋",
+ "Extra employees: Sweatshop": "追加従業員: スウェットショップ",
+ "Extra employees: Storage Unit": "追加従業員: 貸し倉庫",
+ "Extra employees: Bungalow": "追加従業員: バンガロー",
+ "Extra employees: Barn": "追加従業員: 納屋",
+ "Extra employees: Docks Warehouse": "追加従業員: 埠頭の倉庫",
+ "Extra employees: Manor": "追加従業員: 屋敷",
+ "Extra employees this property can hold on top of its own limit. 0 = no change. A property without employee spots stays at 0.": "この物件が本来の上限に加えて受け入れられる従業員の数。0 = 変更なし。従業員の待機場所がない物件は0のままです。"
 }
