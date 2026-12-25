@@ -57,6 +57,14 @@ function Live([string]$tag) {
         if ((Num $st 'minutes') -ge $LiveMinutes) { break }
     }
     $rate = Num $st 'rate'; $want = Num $st 'expected'
+    # A read can fall between the clock moving on and the racks' minute pass, which shows one minute too little. A lost
+    # minute stays lost on the next reads, a late one is there.
+    for ($i = 0; $i -lt 5 -and -not (Near $rate $want); $i++) {
+        Write-Host "  $tag-live resample: rate=$rate minutes=$(Num $st 'minutes') time=$(Num $st 'time')"
+        Start-Sleep -Milliseconds 700
+        $st = Dry 'status'
+        $rate = Num $st 'rate'
+    }
     Result (((Num $st 'minutes') -ge $LiveMinutes) -and (Near $rate $want)) "$tag-live" "rate=$rate expected=$want minutes=$(Num $st 'minutes')"
     return $st
 }

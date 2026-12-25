@@ -307,6 +307,11 @@ namespace ActuallyWorkingEmployees.Features.Balance
 
         private static void Prefix(DryingRack __instance, int minutes)
         {
+            if (!Awe_DryingRack_MinPass_Patch.Running) AddExtraDrying(__instance, minutes);
+        }
+
+        internal static void AddExtraDrying(DryingRack __instance, int minutes)
+        {
             if (!Net.IsServer) return;
             if (__instance == null) { Rel.MsgOnce("rack:null", "[bal-stations] DryingRack.OnTimePass ran without an instance, its drying is left unchanged."); return; }
             try
@@ -329,6 +334,27 @@ namespace ActuallyWorkingEmployees.Features.Balance
             }
             catch (Exception e) { Core.Caught("balance: drying rack time pass", e); }
         }
+    }
+
+    /// <summary>
+    /// The per-minute path. DryingRack.OnMinPass calls OnTimePass(1), but the IL2CPP build of game 0.4.8 inlines that
+    /// call, so the OnTimePass prefix does not run there. This prefix adds the minute's extra drying, and
+    /// <see cref="Running"/> keeps the OnTimePass prefix from adding it again on a build that does make the call.
+    /// </summary>
+    [HarmonyPatch(typeof(DryingRack), nameof(DryingRack.OnMinPass))]
+    internal static class Awe_DryingRack_MinPass_Patch
+    {
+        internal static bool Running;
+
+        private static bool Prepare(System.Reflection.MethodBase original) => original == null || ActuallyWorkingEmployees.Compat.NativeMethods.AllowPatch(original);
+
+        private static void Prefix(DryingRack __instance)
+        {
+            Running = true;
+            Awe_DryingRack_TimePass_Patch.AddExtraDrying(__instance, 1);
+        }
+
+        private static void Finalizer() => Running = false;
     }
 
     /// <summary>
