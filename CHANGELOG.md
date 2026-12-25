@@ -4,6 +4,17 @@ All notable changes to Actually Working Employees are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [1.6.1] - 2026-12-25
+
+### Changed
+
+- Needs Sideload 1.38.5 or newer. On game 0.4.8, use S1API 3.3.0.
+
+### Fixed
+
+- Drying rack speed works again during normal play on game 0.4.8; it only applied while time was skipped.
+- The whip is sold at both Gas-Marts in every game language on 0.4.8.
+
 ## [1.6.0] - 2026-12-23
 
 ### Added
