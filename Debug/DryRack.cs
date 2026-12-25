@@ -166,9 +166,14 @@ namespace ActuallyWorkingEmployees.Debugging
                 float time = op.AssignedOperation.Time;
                 int left = (int)((float)(int)Mathf.Clamp(720f - time, 0f, 720f) / want);
                 string expected = left / 60 + "h " + left % 60 + "m until next tier";
-                string shown = op.Tooltip != null ? op.Tooltip.text : "<no tooltip>";
+                // Game 0.4.8 holds the tooltip in the Text property and words the line in the game's language, so there
+                // only the time in it is compared.
+                var textProperty = op.Tooltip != null ? op.Tooltip.GetType().GetProperty("Text") : null;
+                string shown = op.Tooltip == null ? "<no tooltip>" : textProperty != null ? textProperty.GetValue(op.Tooltip) as string ?? "" : op.Tooltip.text;
+                string compact = (left >= 60 ? left / 60 + "h " : "") + left % 60 + "m";
+                bool match = textProperty != null ? System.Text.RegularExpressions.Regex.Match(shown, @"(\d+h )?\d+m").Value == compact : shown == expected;
                 Core.Log?.Msg("[Dev] [dryrack] ui: entry=" + i + " time=" + Eff.F(time) + " uiRate=" + Eff.F(op._dryMultiplier) + " expected=" + Eff.F(want)
-                    + " match=" + (shown == expected) + " shown='" + shown + "' want='" + expected + "'.");
+                    + " match=" + match + " shown='" + shown + "' want='" + expected + "'.");
             }
         }
 
