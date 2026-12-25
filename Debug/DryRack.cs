@@ -170,8 +170,8 @@ namespace ActuallyWorkingEmployees.Debugging
                 // only the time in it is compared.
                 var textProperty = op.Tooltip != null ? op.Tooltip.GetType().GetProperty("Text") : null;
                 string shown = op.Tooltip == null ? "<no tooltip>" : textProperty != null ? textProperty.GetValue(op.Tooltip) as string ?? "" : op.Tooltip.text;
-                string compact = (left >= 60 ? left / 60 + "h " : "") + left % 60 + "m";
-                bool match = textProperty != null ? System.Text.RegularExpressions.Regex.Match(shown, @"(\d+h )?\d+m").Value == compact : shown == expected;
+                string compact = (left >= 1440 ? left / 1440 + "d " : "") + (left % 1440 >= 60 ? left % 1440 / 60 + "h " : "") + left % 60 + "m";
+                bool match = textProperty != null ? System.Text.RegularExpressions.Regex.Match(shown, @"(\d+d )?(\d+h )?\d+m").Value == compact : shown == expected;
                 Core.Log?.Msg("[Dev] [dryrack] ui: entry=" + i + " time=" + Eff.F(time) + " uiRate=" + Eff.F(op._dryMultiplier) + " expected=" + Eff.F(want)
                     + " match=" + match + " shown='" + shown + "' want='" + expected + "'.");
             }
