@@ -6,6 +6,8 @@
 >
 > - **Sideload:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2360) · [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Sideload/releases/latest)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3063) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-ActuallyWorkingEmployees/releases/latest).
+
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de)
 
 [![MLVScan ActuallyWorkingEmployees.dll](https://mlvscan.com/attestations/att_3MQw7eJAUBFD8eAwV3-oQmlt/badge.svg)](https://mlvscan.com/attestations/att_3MQw7eJAUBFD8eAwV3-oQmlt)
